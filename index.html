@@ -850,7 +850,7 @@ const ACH=[
 /* ================= sound ================= */
 let AC=null,lastSnd=0;
 let unlocked=false;
-function audio(){if(!S.snd)return;try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();if(!unlocked){const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);unlocked=true}}catch(e){AC=null}}
+function audio(){if(!S.snd)return;try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient'}catch(e){}try{if(AC&&(AC.state==='closed'||AC.state==='interrupted')){try{AC.close()}catch(e){}AC=null;unlocked=false}AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();if(!unlocked){const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);unlocked=true}}catch(e){AC=null}}
 function tone(fr,d,type,vol,dl){
   if(!AC||!S.snd)return;
   if(AC.state!=='running')try{AC.resume()}catch(e){}
@@ -1024,7 +1024,7 @@ function texts(){
     {const rb=(S.rec[f.id]||{}).b||0,uk=upN(f)+':'+rb;if(r.usk!==uk){r.usk=uk;r.us.innerHTML='★'.repeat(upN(f))+(rb?MEDAL(RT[rb-1][2]):'')}}
     {const m=Math.round(moodOf(f)),mk=m+(moodL(m)[1]);if(r.mdk!==mk){r.mdk=mk;r.md.innerHTML=FACE(m)+m}}
     r.el.classList.toggle('owl',owl(f)&&!!smCard(f)&&isNight());
-    if(struck(f.id)){r.txt.textContent=`Grev! ${mmss(ev.strike.until-now())}`}else r.txt.textContent=T<0.25?`₺${fs(inc(f)/T)} / sn`:`₺${fs(inc(f))} · ${secs(T)}`;
+    if(struck(f.id)){r.txt.textContent=`Grev! ${mmss(ev.strike.until-now())}`}else{const act=S.mg[f.id]||S.on[f.id],rem=Math.max(0,(cyc(f)-(S.pr[f.id]||0))/sp);r.txt.textContent=T<0.25?`₺${fs(inc(f)/T)} / sn`:act?`₺${fs(inc(f))} · ${secs(rem)} kaldı`:`₺${fs(inc(f))} · ${secs(T)}`}
     const q=buyN(f),k=cost(f,q);
     r.buy.firstChild.textContent=`Geliştir ×${q}`;
     r.buy.lastChild.textContent='₺'+fs(k);
@@ -1467,7 +1467,7 @@ shb.addEventListener('click',e=>{
   if(d==='ipo'){if(arm==='ipo'){arm='';const n=Math.max(shares(),S.hisse);S={...def(),cash:0,lv:{stajyer:1},hisse:n,all:S.all,inf:S.inf,sp:S.sp,buy:S.buy,ach:S.ach,st:{...S.st,ipos:S.st.ipos+1},hist:S.hist,snd:S.snd,sky:S.sky,seen:S.seen,bo:S.bo,giftGot:S.giftGot,pid:S.pid,codes:S.codes,cards:S.cards,packs:S.packs,daily:S.daily,q:[],bOk:S.bOk,gems:S.gems,sm:S.sm,deco:S.deco,bd:S.bd,bdN:S.bdN,bdNext:S.bdNext,bdLast:S.bdLast,pets:S.pets,petCd:S.petCd,race:S.race,prNext:S.prNext,prN:S.prN,born:S.born,smv:S.smv,rec:S.rec,festSeen:S.festSeen,festBd:S.festBd};ev.strike=null;close();sfx.ach();toast(`Halka arz tamam! Artık ${n} hissen var`,1);structure(true);toBottom();return}arm='ipo'}
   paint();structure();texts();
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();try{AC&&AC.state==='running'&&AC.suspend()}catch(e){}}});
 addEventListener('pagehide',()=>{save();cloudSave()});
 addEventListener('resize',()=>{shaftH=$('.shaft').clientHeight;rivalUI()});
 
