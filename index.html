@@ -222,6 +222,7 @@ button:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
 .it b{display:block;font-weight:900}
 .it small{display:block;font-size:13px;color:#5a6275;font-weight:700}
 .it .b{min-width:112px;border:2px solid var(--ink)}
+.lnk{display:block;margin:16px auto 0;min-height:44px;padding:0 12px;background:none;border:0;color:#5a6275;font-weight:800;font-size:14px;text-decoration:underline}
 .tb{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--ink)}
 .tb:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .tb:disabled{opacity:.5;cursor:default}
@@ -350,6 +351,7 @@ const SP=()=>ADMIN?S.sp:1;
 const PUB={kty:'EC',crv:'P-256',x:'0B6-dw087f3jN6TpI41lJWE4uXLu1GPdQNrK4oQW3XY',y:'k8_4W-lckMWu9fndT6CJHdjlIYmt9HwnayEqGTNt-lk'};
 const ART_URL='https://claude.ai/artifact/1QhDPMY7cP77HaZZaNsUBe';
 const PLAY_URL='https://snartun.github.io/kule-as/';
+const AKEY={"s":"pIDixhYtyyKGkM0VkDq4IQ==","i":"0HVrTLQjAmxRshwG","c":"YYd8Dxyiv99tB4FMU00cnl8UNdLwP6kuSI7/jpurmQo76xYnzGV4ulfNkPcKER+XVIMa8kAUR7C47+DYn/FaN60ercmlkYjQWzi2pGmNWZSDK6ZetUOTwC9tR+Qg0O65XiEx/VlS5aK5raXKBSqXBOf4LZ4OFZy5vIm4DaV/QHxjxFCTOVoDDc1/jCYJDYHj7Ujwci35HxxuDTx24fnSen+JA5fdXXCRgoVE8LXZtmfZgRswlrxmt5r7+4QsYE8i"};const AKK='kule-as-admin';let LOCALADM=false;
 const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 function b32e(u8){let bits=0,v=0,o='';for(const b of u8){v=(v<<8)|b;bits+=8;while(bits>=5){bits-=5;o+=B32[(v>>>bits)&31]}v&=(1<<bits)-1}if(bits)o+=B32[(v<<(5-bits))&31];return o}
 function b32d(t){const out=[];let bits=0,v=0;for(const ch of t){const i=B32.indexOf(ch);if(i<0)return null;v=(v<<5)|i;bits+=5;if(bits>=8){bits-=8;out.push((v>>>bits)&255)}v&=(1<<bits)-1}return new Uint8Array(out)}
@@ -749,7 +751,7 @@ $('#snd').addEventListener('click',()=>{S.snd=!S.snd;if(S.snd){audio();sfx.buy()
 /* ================= sheets ================= */
 const ov=$('#ov'),shb=$('#shb');
 let view='',arm='',chartRO=null;
-const TITLES={inv:['Yatırımlar','Kalıcı çarpanlar; halka arzda sıfırlanır'],ach:['Başarımlar',''],ipo:['Halka arz','Kuleyi sat, hisseleri tut'],stats:['İstatistik',''],dev:['Admin paneli','Oyunculara para gönder, hileleri yönet'],away:['Tekrar hoş geldin',''],gift:['Hediye','Admin’den para al']};
+const TITLES={inv:['Yatırımlar','Kalıcı çarpanlar; halka arzda sıfırlanır'],ach:['Başarımlar',''],ipo:['Halka arz','Kuleyi sat, hisseleri tut'],stats:['İstatistik',''],dev:['Admin paneli','Oyunculara para gönder, hileleri yönet'],login:['Admin girişi','Admin şifreni yaz'],away:['Tekrar hoş geldin',''],gift:['Hediye','Admin’den para al']};
 function open(v){view=v;arm='';ov.classList.add('open');paint();$('#shx').focus()}
 function close(){ov.classList.remove('open');view='';arm='';if(chartRO){chartRO.disconnect();chartRO=null}save()}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
@@ -790,13 +792,14 @@ function paint(){
     h+=`<div class="h3">Hediye kodu oluştur</div><p class="note" style="margin:0 0 6px">Claude hesabı olmayan oyuncular için. Oyuncu, Hediye sekmesindeki numarasını sana gönderir.</p>`;
     h+=SIGNKEY?`<div class="gift"><input id="cp" type="text" placeholder="Oyuncu no: ABCD-EFGH" aria-label="Oyuncu numarası" autocapitalize="characters" spellcheck="false"><input id="ca" type="text" inputmode="decimal" value="1" aria-label="Miktar"><select id="cu" aria-label="Birim"><option value="1e3">Bin</option><option value="1e6" selected>Milyon</option><option value="1e9">Milyar</option><option value="1e12">Trilyon</option><option value="1e15">Katrilyon</option></select><button class="tb hot" data-d="mkcode">Kod oluştur</button></div>`
       +(lastCode?`<div class="codebox"><b>₺${fmt(lastCode.amt)} · ${esc(pidFmt(lastCode.pid))}</b><textarea readonly rows="4" aria-label="Oluşturulan kod">${lastCode.code}</textarea><div class="btns"><button class="tb hot" data-d="copylink">Bağlantıyı kopyala</button><button class="tb" data-d="copycode">Kodu kopyala</button></div><p class="note">Bağlantıyı WhatsApp’tan gönder; oyuncu dokununca para gelir. Kod yalnızca bu oyuncuda ve bir kez çalışır.</p></div>`:'')
-      :`<p class="note">${DB?'İmza anahtarı yükleniyor…':'Kod oluşturmak için oyunu kendi Claude hesabınla aç.'}</p>`;
+      :`<p class="note">${DB?'İmza anahtarı yükleniyor…':'Kod oluşturmak için admin şifresiyle giriş yap.'}</p>`;
     h+=`<div class="h3">Hileler (yalnızca senin oyunun)</div>`;
     h+=`<div class="row"><span>Sınırsız para</span><button class="tb sw" data-d="inf" aria-pressed="${S.inf}">${S.inf?'Açık':'Kapalı'}</button></div>
       <div class="row"><span>Para ekle</span><div class="btns"><button class="tb" data-d="add" data-v="1e6">+1 Milyon</button><button class="tb" data-d="add" data-v="1e9">+1 Milyar</button><button class="tb" data-d="add" data-v="1e12">+1 Trilyon</button></div></div>
       <div class="row"><span>Oyun hızı</span><div class="seg">${[1,2,5,10].map(v=>`<button data-d="sp" data-v="${v}" aria-pressed="${S.sp===v}">×${v}</button>`).join('')}</div></div>
       <div class="row"><span>Gökyüzü</span><div class="seg">${[['auto','Döngü'],['day','Gündüz'],['night','Gece']].map(([k,l])=>`<button data-d="sky" data-k="${k}" aria-pressed="${S.sky===k}">${l}</button>`).join('')}</div></div>
       <div class="row"><span>Kısayollar</span><div class="btns"><button class="tb" data-d="floors">Tüm katları aç</button><button class="tb" data-d="mgrs">Tüm müdürleri ata</button><button class="tb" data-d="ups">Tüm yatırımları al</button><button class="tb" data-d="lv100">Her kata +100 seviye</button><button class="tb" data-d="case">Altın çanta çağır</button><button class="tb" data-d="coffee">Kahveyi hemen demle</button></div></div>
+      ${LOCALADM?'<div class="row"><span>Bu cihazda admin</span><button class="tb" data-d="logout">Admin çıkışı</button></div>':''}
       <div class="row"><span>Kayıt</span><button class="tb" data-d="reset">${arm==='reset'?'Emin misin? Tekrar dokun':'Oyunu sıfırla'}</button></div>
       <p class="note">İlerlemen bu tarayıcıda saklanır ve birkaç saniyede bir kaydedilir.</p>`;
   }
@@ -806,7 +809,10 @@ function paint(){
       <div class="h3">Hediye kodunu kullan</div>
       <textarea id="rcode" rows="3" placeholder="Kodu buraya yapıştır" aria-label="Hediye kodu" autocapitalize="characters" spellcheck="false"></textarea>
       <button class="tb wide hot" data-d="redeem">Kodu kullan</button>
-      <p class="note" id="rmsg" aria-live="polite">Admin sana bağlantı gönderirse dokunman yeterli, para kendiliğinden gelir.</p>`;
+      <p class="note" id="rmsg" aria-live="polite">Admin sana bağlantı gönderirse dokunman yeterli, para kendiliğinden gelir.</p>`+(ADMIN?'':'<button class="lnk" data-d="adm">Admin girişi</button>');
+  }
+  if(view==='login'){
+    h+=`<form id="aform" autocomplete="on" onsubmit="return false"><input type="text" name="username" value="admin" autocomplete="username" hidden><input id="apw" type="password" autocomplete="current-password" placeholder="KULE-XXXX-XXXX-XXXX" aria-label="Admin şifresi" autocapitalize="characters" spellcheck="false" style="width:100%;margin-top:8px"><button class="tb wide hot" data-d="login" type="submit">Giriş yap</button></form><p class="note" id="amsg" aria-live="polite">Şifre sadece bu cihazda bir kez sorulur.</p>`;
   }
   if(view==='away'){
     h+=`<p style="margin:10px 0 0">Sen yokken müdürlerin çalışmaya devam etti.</p><div class="big">+₺${fmt(awayGain)}</div><button class="tb wide hot" data-d="close">Topla</button>`;
@@ -863,6 +869,9 @@ shb.addEventListener('click',e=>{
   if(d==='close')return close();
   if(d==='gift'){const pid=$('#gp')?.value,amt=parseFloat(($('#ga')?.value||'').replace(',','.'))*(+$('#gu')?.value||1);if(!pid||!(amt>0)){toast('Bir oyuncu ve miktar seç');return}sendGift(pid,amt);return}
   if(d==='gq'){sendGift(b.dataset.p,1e9);return}
+  if(d==='adm'){open('login');setTimeout(()=>$('#apw')?.focus(),50);return}
+  if(d==='login'){const m=$('#amsg'),pw=$('#apw')?.value;if(!pw){m.textContent='Şifreyi yaz.';return}b.disabled=true;m.textContent='Kontrol ediliyor…';unlockAdmin(pw).then(()=>{adminUI();sfx.ach();toast('Admin girişi yapıldı',1);open('dev')}).catch(()=>{b.disabled=false;m.textContent='Şifre yanlış.'});return}
+  if(d==='logout'){try{localStorage.removeItem(AKK)}catch(e){}ADMIN=false;LOCALADM=false;SIGNKEY=null;close();adminUI();toast('Admin çıkışı yapıldı');return}
   if(d==='copypid'){copy(pidFmt(S.pid),'Oyuncu numarası');return}
   if(d==='redeem'){redeem($('#rcode')?.value,false);return}
   if(d==='mkcode'){const pid=clean($('#cp')?.value),amt=parseFloat(($('#ca')?.value||'').replace(',','.'))*(+$('#cu')?.value||1);if(pid.length!==8){toast('Oyuncu numarası 8 karakter olmalı (ABCD-EFGH)');return}if(!(amt>=1)){toast('Geçerli bir miktar yaz');return}makeCode(pid,amt).then(code=>{lastCode={code,pid,amt:decAmt(code)};paint()}).catch(()=>toast('Kod oluşturulamadı'));return}
@@ -907,6 +916,7 @@ async function cloud(){
     try{MYID=U?await U.id():null}catch(e){MYID=null}
     try{DB=await use('db')}catch(e){DB=null}
   }
+  if(!ADMIN)await localAdmin();
   document.body.classList.toggle('anon',!!use&&!DB);
   $('#navDev').style.display=ADMIN?'':'none';
   if(!ADMIN&&view==='dev')close();
@@ -950,7 +960,7 @@ async function sendGift(pid,amt){
 let plSeq=0;
 async function renderPlayers(){
   const box=document.getElementById('plbox');if(!box)return;
-  if(!DB){box.innerHTML='<p class="note">Oyuncu listesi, oyun Claude içinde açıldığında görünür.</p>';return}
+  if(!DB){box.innerHTML='<p class="note">Bu adreste oyuncu listesi yok. Oyunculara aşağıdan hediye kodu gönder: oyuncu Hediye sekmesindeki numarasını sana yollar.</p>';return}
   const list=PL.slice().sort((a,b)=>(b.t||0)-(a.t||0));
   if(!list.length){box.innerHTML='<p class="note">Henüz oyuncu yok. Oyunu paylaştığında Claude hesabıyla giren her oyuncu burada listelenir.</p>';return}
   const seq=++plSeq,names={};
@@ -994,7 +1004,18 @@ async function redeem(raw,fromLink){
   msg(`Hediye geldi: +₺${fmt(amt)}`,1);
   const rc=document.getElementById('rcode');if(rc)rc.value='';
 }
+const ub=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function useKey(j){SIGNKEY=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:j.x,y:j.y,d:j.d},{name:'ECDSA',namedCurve:'P-256'},false,['sign']);ADMIN=true;LOCALADM=true}
+async function localAdmin(){try{const j=JSON.parse(localStorage.getItem(AKK)||'null');if(j&&j.d)await useKey(j)}catch(e){}}
+async function unlockAdmin(pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pw||'').trim().toUpperCase()),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(AKEY.s),iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const j=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(AKEY.i)},key,ub(AKEY.c))));
+  await useKey(j);try{localStorage.setItem(AKK,JSON.stringify(j))}catch(e){}
+}
+function adminUI(){$('#navDev').style.display=ADMIN?'':'none';texts()}
 function hashCode(){
+  if(location.hash.toLowerCase()==='#admin'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(ADMIN)open('dev');else open('login');return}
   if(!location.hash.toLowerCase().startsWith('#kod-'))return;
   const h=location.hash.slice(5);
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
