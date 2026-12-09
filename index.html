@@ -340,9 +340,10 @@ textarea{width:100%;min-height:84px;font:700 16px/1.4 ui-monospace,Menlo,monospa
 .codebox{border:3px solid var(--green);border-radius:12px;padding:10px;margin:4px 0 6px;display:grid;gap:8px;background:#effaf4}
 .gift .tb{white-space:nowrap}
 @media(max-width:520px){.gift #cp{grid-column:1/-1}.gift .tb{grid-column:1/-1}}
-.toasts{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translateX(-50%);z-index:40;display:grid;gap:6px;width:min(92vw,380px);pointer-events:none}
-.toast{background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-weight:800;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.3);animation:tin .3s ease-out}
-.toast.gold{background:#fff3c4;color:var(--ink);border:3px solid var(--goldD)}
+.toasts{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 112px);transform:translateX(-50%);z-index:40;display:grid;justify-items:center;gap:5px;width:min(94vw,420px);pointer-events:none}
+.toast{max-width:100%;background:rgba(29,35,51,.92);color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;line-height:1.3;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.25);animation:tin .25s ease-out}
+@media(max-width:520px){.toasts{top:calc(env(safe-area-inset-top) + 70px)}.toast{font-size:13px;padding:5px 12px}}
+.toast.gold{background:#fff3c4;color:var(--ink);border:2px solid var(--goldD)}
 .toast.out{transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-8px)}
 @keyframes tin{from{transform:translateY(-14px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.car,.ped,.cloud{display:none}}
@@ -896,9 +897,13 @@ function reward(f,v,T){
   if(RM||document.hidden)sfx.coin();
 }
 function toast(msg,gold){
-  const t=document.createElement('div');t.className='toast'+(gold?' gold':'');t.textContent=msg;
-  $('#toasts').appendChild(t);
-  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},3200);
+  const box=$('#toasts'),live=[...box.children].filter(x=>!x.classList.contains('out'));
+  const same=live.find(x=>x.dataset.m===msg);if(same){same.remove()}
+  const t=document.createElement('div');t.className='toast'+(gold?' gold':'');t.textContent=msg;t.dataset.m=msg;
+  box.appendChild(t);
+  const all=[...box.children].filter(x=>!x.classList.contains('out'));
+  for(const x of all.slice(0,Math.max(0,all.length-2)))x.remove();
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},2400);
 }
 
 /* ================= golden briefcase ================= */
@@ -958,7 +963,9 @@ let last=performance.now(),lastT=0,lastS=0,secN=0;
 function second(){
   secN++;
   sky();
-  for(const a of ACH)if(!S.ach.includes(a.id)&&a.ok()){S.ach.push(a.id);gem(2);toast(`Başarım: ${a.ad} · +%2 gelir, +2 elmas`,1);sfx.ach()}
+  const na=[];for(const a of ACH)if(!S.ach.includes(a.id)&&a.ok()){S.ach.push(a.id);gem(2);na.push(a)}
+  if(na.length===1)toast(`Başarım: ${na[0].ad} · +2 elmas`,1);else if(na.length)toast(`${na.length} başarım açıldı · +${na.length*2} elmas`,1);
+  if(na.length)sfx.ach();
   const ps=perSec();if(ps>S.st.best)S.st.best=ps;
   if(secN%15===0){S.hist.push({t:now(),v:ps});if(S.hist.length>160)S.hist.splice(0,S.hist.length-160);if(view==='stats')drawChart()}
   if(now()>nextCase&&!caseEl&&!document.hidden)spawnCase();
