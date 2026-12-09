@@ -436,7 +436,8 @@ const UP=[...F.flatMap(f=>f.up.map((ad,j)=>({id:f.id+j,f:f.id,ad,c:f.c*10**(3+2*
 const UPI=Object.fromEntries(UP.map(u=>[u.id,u]));
 const MS=[25,50,100,200,300,400,500,750,1000];
 const KEY='kule-as-v1';
-const def=()=>({cash:50,run:0,all:0,hisse:0,lv:{stajyer:3,cagri:1},mg:{},pr:{},on:{},t:Date.now(),inf:false,sp:1,buy:1,up:[],ach:[],st:{taps:0,cases:0,boosts:0,ipos:0,play:0,best:0,lvls:0,qdone:0,packs:0},hist:[],bo:{until:0,cd:0},snd:true,sky:'auto',seen:0,giftGot:0,pid:'',codes:[],daily:{d:'',s:0},q:[],qsk:0,cards:{},packs:0,bld:0,bOk:false,gems:0,sm:{},smt:{},deco:{fac:'klasik',sign:'klasik',roof:'yok',led:'yok',own:[]},bd:{inc:1,sp:1,off:8,cf:60,cs:1,fl:{}},bdNext:0,bdN:0,bdLast:-1});
+const RV=2;
+const def=()=>({cash:50,run:0,all:0,hisse:0,lv:{stajyer:3,cagri:1},mg:{},pr:{},on:{},t:Date.now(),inf:false,sp:1,buy:1,up:[],ach:[],st:{taps:0,cases:0,boosts:0,ipos:0,play:0,best:0,lvls:0,qdone:0,packs:0},hist:[],bo:{until:0,cd:0},snd:true,sky:'auto',seen:0,giftGot:0,pid:'',codes:[],daily:{d:'',s:0},q:[],qsk:0,cards:{},packs:0,bld:0,bOk:false,gems:0,sm:{},smt:{},deco:{fac:'klasik',sign:'klasik',roof:'yok',led:'yok',own:[]},bd:{inc:1,sp:1,off:8,cf:60,cs:1,fl:{}},bdNext:0,bdN:0,bdLast:-1,rv:RV});
 let S=def();
 let ADMIN=false,DB=null,U=null,MYID=null,PL=[],cloudReady=false,saving=false;
 const INF=()=>ADMIN&&S.inf;
@@ -1252,7 +1253,7 @@ async function cloud(){
   try{
     const sn=await DB.collection('data/users/'+MYID).doc('save').get();
     if(!(sn.metadata&&sn.metadata.fromCache)){
-      if(sn.exists){const c=sn.data();if(c&&typeof c.cash==='number'&&(c.t||0)>(S.t||0)){S=normalize(c);structure(true);sc.scrollTop=sc.scrollHeight}}
+      if(sn.exists){const c=sn.data();if(c&&typeof c.cash==='number'&&(c.rv||1)>=RV&&(c.t||0)>(S.t||0)){S=normalize(c);structure(true);sc.scrollTop=sc.scrollHeight}}
       cloudReady=true;
     }
   }catch(e){}
@@ -1357,6 +1358,8 @@ function start(data){
   let saved=data&&typeof data.cash==='number'?data:null;
   if(!saved){try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
   drawWorld();
+  let wiped=false;
+  if(saved&&typeof saved.cash==='number'&&(saved.rv||1)<RV){const k=normalize(saved);S={...def(),pid:k.pid,codes:k.codes,giftGot:k.giftGot,snd:k.snd};saved=null;wiped=true;try{localStorage.setItem(KEY,JSON.stringify({...S,t:now()}))}catch(e){}}
   if(saved&&typeof saved.cash==='number'){
     S=normalize(saved);
     const away=Math.min((now()-(saved.t||now()))/1000,(S.bd.off||8)*3600);
@@ -1365,6 +1368,7 @@ function start(data){
   if(clean(S.pid).length!==8)S.pid=newPid();
   if(saved&&typeof saved.cash==='number'&&dailyDue())want('daily');
   fillQuests();
+  if(wiped)setTimeout(()=>toast('Oyun herkes için baştan başladı. Bol şans!',1),800);
   sndUI();sky();structure(true);texts();
   toBottom();
   window.claude?.hot?.snapshot?.(()=>({...S,t:now()}));
